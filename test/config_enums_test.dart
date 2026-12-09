@@ -170,6 +170,18 @@ void main() {
       expect(a.copyWith(key: 34), isNot(a));
     });
 
+    test('CustomKeyCommand.allowOnLockscreen', () {
+      const command = CustomKeyCommand(key: 0x1008ff13, command: 'volume up');
+      expect(command.allowOnLockscreen, isFalse);
+
+      final allowed = command.copyWith(allowOnLockscreen: true);
+      expect(allowed.allowOnLockscreen, isTrue);
+      expect(allowed, isNot(command));
+      expect(allowed.copyWith(), allowed);
+      expect(allowed.copyWith(key: 1).allowOnLockscreen, isTrue);
+      expect(allowed.toString(), contains('allowOnLockscreen: true'));
+    });
+
     test('KeyCommandOverride compares modifiers by content', () {
       const a = KeyCommandOverride(
         key: 33,
@@ -227,6 +239,21 @@ void main() {
       expect(animation, animation.copyWith());
       expect(animation.copyWith(c1: 1.5).c1, 1.5);
       expect(animation.copyWith(c1: 1.5), isNot(animation));
+      expect(animation.scale, 0.0);
+      expect(animation.copyWith(scale: 0.9).scale, 0.9);
+      expect(animation.copyWith(scale: 0.9), isNot(animation));
+      expect(
+        animation.copyWith(scale: 0.9).hashCode,
+        animation.copyWith(scale: 0.9).hashCode,
+      );
+    });
+
+    test('AnimationType.windowResize', () {
+      expect(
+        AnimationType.fromString('window_resize'),
+        AnimationType.windowResize,
+      );
+      expect(AnimationType.fromValue(5), AnimationType.windowResize);
     });
   });
 

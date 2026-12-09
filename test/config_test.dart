@@ -204,6 +204,20 @@ void main() {
   }, skip: skip);
 
   group('struct groups', () {
+    test('border defaults apply when the file sets none', () {
+      expect(config.border.size, 2);
+      expect(config.border.radius, 8.0);
+      expect(
+        config.border.focusColor.red,
+        closeTo(RgbaColor.fromBytes(0xFB, 0xDA, 0x25).red, _channel),
+      );
+      expect(
+        config.border.color.blue,
+        closeTo(RgbaColor.fromBytes(0x55, 0x59, 0x5C).blue, _channel),
+      );
+      expect(config.border.color.alpha, 1.0);
+    });
+
     test('border round-trips', () {
       config.border
         ..size = 3
@@ -456,6 +470,66 @@ void main() {
       });
     });
 
+    test('allowOnLockscreen round-trips', () {
+      config.customKeyCommands
+        ..add(const CustomKeyCommand(key: 0x1008ff13, command: 'volume up'))
+        ..add(
+          const CustomKeyCommand(
+            key: 0x1008ff11,
+            command: 'volume down',
+            allowOnLockscreen: true,
+          ),
+        );
+      expect(config.customKeyCommands.last.allowOnLockscreen, isTrue);
+
+      config.customKeyCommands[0] = config.customKeyCommands[0].copyWith(
+        allowOnLockscreen: true,
+      );
+      expect(config.customKeyCommands.first.allowOnLockscreen, isTrue);
+      config.customKeyCommands[0] = config.customKeyCommands[0].copyWith(
+        allowOnLockscreen: false,
+      );
+
+      final reloaded = _saveAndReload(config, directory);
+      addTearDown(reloaded.dispose);
+
+      expect(
+        reloaded.customKeyCommands.map((command) => command.allowOnLockscreen),
+        <bool>[false, true],
+      );
+      // Miracle only writes the key for bindings that opt in.
+      expect(
+        RegExp('allow_on_lockscreen').allMatches(
+          File('${directory.path}/roundtrip.yaml').readAsStringSync(),
+        ),
+        hasLength(1),
+      );
+    });
+
+    test('allowOnLockscreen is read from the file', () {
+      final path = '${directory.path}/lockscreen.yaml';
+      File(path).writeAsStringSync('''
+custom_actions:
+  - command: brightnessctl set +5%
+    action: down
+    modifiers: []
+    key: XF86MonBrightnessUp
+    allow_on_lockscreen: true
+  - command: firefox
+    action: down
+    modifiers: [primary]
+    key: b
+''');
+      final loaded = MiracleConfig.load(path);
+      addTearDown(loaded.dispose);
+
+      expect(loaded.errors, isEmpty);
+      expect(
+        loaded.customKeyCommands.map((command) => command.allowOnLockscreen),
+        <bool>[true, false],
+      );
+    });
+
     test('plugins round-trip', () {
       config.plugins.add(const Plugin(path: '/usr/lib/plugin.so'));
       expect(config.plugins.single.path, '/usr/lib/plugin.so');
@@ -527,6 +601,53 @@ void main() {
 
       event.parts.removeAt(event.parts.length - 1);
       expect(event.parts, hasLength(originalLength));
+    });
+
+    test('scale and windowResize round-trip', () {
+      final event = config.animateableEvents.first;
+      event.parts
+        ..clear()
+        ..add(
+          const BuiltInAnimation(
+            type: AnimationType.grow,
+            function: EaseFunction.easeOutQuart,
+            scale: 0.9,
+          ),
+        )
+        ..add(
+          const BuiltInAnimation(
+            type: AnimationType.windowResize,
+            function: EaseFunction.easeOutQuart,
+          ),
+        );
+      expect(event.parts.first.scale, closeTo(0.9, 0.0001));
+
+      final reloaded = _saveAndReload(config, directory);
+      addTearDown(reloaded.dispose);
+
+      final parts = reloaded.animateableEvents.first.parts;
+      expect(parts.map((part) => part.type), <AnimationType>[
+        AnimationType.grow,
+        AnimationType.windowResize,
+      ]);
+      expect(parts.first.scale, closeTo(0.9, 0.0001));
+      expect(parts.last.scale, 0.0);
+    });
+
+    test('the defaults use scale and windowResize', () {
+      final events = <String, AnimateableEvent>{
+        for (final event in config.animateableEvents) event.name: event,
+      };
+      expect(
+        events['window_open']!.parts.first,
+        isA<BuiltInAnimation>()
+            .having((part) => part.type, 'type', AnimationType.grow)
+            .having((part) => part.scale, 'scale', closeTo(0.9, 0.0001)),
+      );
+      expect(
+        events['window_move']!.parts.single.type,
+        AnimationType.windowResize,
+      );
     });
 
     test('reset restores the default', () {

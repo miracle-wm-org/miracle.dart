@@ -180,6 +180,7 @@ class _CustomKeyCommands extends _NativeList<CustomKeyCommand> {
       modifiers: _unpackModifiers(command.modifiers),
       key: command.key,
       command: _toDartString(command.command),
+      allowOnLockscreen: command.allow_on_lockscreen,
     );
   }
 
@@ -218,7 +219,8 @@ class _CustomKeyCommands extends _NativeList<CustomKeyCommand> {
           ..action = command.action.value
           ..modifiers = _packModifiers(command.modifiers)
           ..key = command.key
-          ..command = string;
+          ..command = string
+          ..allow_on_lockscreen = command.allowOnLockscreen;
         body(pointer);
       } finally {
         calloc.free(pointer);
@@ -590,7 +592,8 @@ class _AnimationParts extends _NativeList<BuiltInAnimation> {
         ..c4 = animation.c4
         ..c5 = animation.c5
         ..n1 = animation.n1
-        ..d1 = animation.d1;
+        ..d1 = animation.d1
+        ..scale = animation.scale;
       return body(pointer.ref);
     } finally {
       calloc.free(pointer);
@@ -618,6 +621,7 @@ class _AnimationParts extends _NativeList<BuiltInAnimation> {
         c5: part.c5,
         n1: part.n1,
         d1: part.d1,
+        scale: part.scale,
       );
     });
   }

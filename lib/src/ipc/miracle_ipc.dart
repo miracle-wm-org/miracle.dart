@@ -441,6 +441,10 @@ class MiracleConnection extends Stream<Event> {
   ///
   /// Prefer [run] and [runAll], which build the command string for you.
   ///
+  /// While the session is locked, miracle refuses every command: each
+  /// [CommandResult] fails with the error `The session is locked`. See
+  /// [ModeEvent.isLocked].
+  ///
   /// Throws a [MiracleConnectionException] if not connected.
   Future<List<CommandResult>> command(String command) async {
     final response =

@@ -1,5 +1,50 @@
 # Changelog
 
+## 2.5.0
+
+Brings the package up to date with miracle-wm 0.12. The headline is the lock
+screen: while the session is locked, miracle now refuses every key binding and
+every IPC command, unless a custom key binding explicitly opts in with
+`allow_on_lockscreen`. That suits keys such as volume and brightness.
+
+### API additions
+
+- `CustomKeyCommand.allowOnLockscreen`, read from and written to the
+  configuration file as `allow_on_lockscreen`. It defaults to `false`, and
+  miracle only writes it for bindings that set it.
+- `Keybind.allowOnLockscreen`, reported by `GET_KEYBINDS`. It is `null` for
+  built-in actions, which can never run on the lock screen, and for a miracle
+  that predates the field.
+- `ModeEvent.isLocked`. Miracle reports the new `locked` binding mode while the
+  session is locked, and `GET_BINDING_MODES` lists it.
+- `BuiltInAnimation.scale`: the scale at the collapsed end of a `grow` or
+  `shrink` animation. The default of 0 zooms all the way to nothing; a value
+  near 1, such as 0.9, gives a subtle "pop".
+- `AnimationType.windowResize`, which moves a window like `slide` and also
+  blends its content from the old size to the new one.
+
+### Behaviour changes in miracle-wm 0.12
+
+These need no code changes here, but they change what a client observes:
+
+- While the session is locked, every IPC command fails with
+  `The session is locked`.
+- A `KeyCommandOverride` now replaces the command's default binding rather
+  than adding to it, and `GET_KEYBINDS` no longer lists the replaced default.
+- `border` defaults to a 2 pixel border, `#FBDA25` when focused and `#55595C`
+  otherwise, rather than no border at all. The colours may now be omitted
+  from the configuration file.
+- The default animations changed, and now use `scale` and `window_resize`.
+
+### Requirements
+
+- The configuration API now needs `libmiracle-wm-c` from miracle-wm 0.12 or
+  newer. `miracle_custom_key_command_t` and `miracle_built_in_animation_t` each
+  grew a field, so with an older library `allowOnLockscreen` and `scale` read
+  back as unspecified values. The IPC API still works with older versions.
+- The vendored header and the generated bindings are pinned to the miracle-wm
+  0.12.0 release.
+
 ## 2.4.0
 
 Adds support for miracle's per-workspace window placement policy. A workspace

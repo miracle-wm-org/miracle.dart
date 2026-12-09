@@ -164,6 +164,7 @@ class CustomKeyCommand {
     required this.command,
     this.action = KeyboardAction.down,
     this.modifiers = const <Modifier>{},
+    this.allowOnLockscreen = false,
   });
 
   /// Which key event the binding fires on.
@@ -185,18 +186,32 @@ class CustomKeyCommand {
   /// The shell command to run.
   final String command;
 
+  /// Whether the binding still runs while the session is locked.
+  ///
+  /// Miracle refuses every key binding while the lock screen is up, so that
+  /// nothing can act on the desktop behind it, unless the binding opts in
+  /// here. This suits bindings such as volume or brightness keys. It is
+  /// written to the configuration file as `allow_on_lockscreen`, and only
+  /// when `true`.
+  ///
+  /// Built-in commands, and so [KeyCommandOverride]s, can never run on the
+  /// lock screen.
+  final bool allowOnLockscreen;
+
   /// A copy of this binding with the given fields replaced.
   CustomKeyCommand copyWith({
     KeyboardAction? action,
     Set<Modifier>? modifiers,
     int? key,
     String? command,
+    bool? allowOnLockscreen,
   }) {
     return CustomKeyCommand(
       action: action ?? this.action,
       modifiers: modifiers ?? this.modifiers,
       key: key ?? this.key,
       command: command ?? this.command,
+      allowOnLockscreen: allowOnLockscreen ?? this.allowOnLockscreen,
     );
   }
 
@@ -206,19 +221,30 @@ class CustomKeyCommand {
       other.action == action &&
       _modifiersEqual(other.modifiers, modifiers) &&
       other.key == key &&
-      other.command == command;
+      other.command == command &&
+      other.allowOnLockscreen == allowOnLockscreen;
 
   @override
-  int get hashCode =>
-      Object.hash(action, _packModifiers(modifiers), key, command);
+  int get hashCode => Object.hash(
+    action,
+    _packModifiers(modifiers),
+    key,
+    command,
+    allowOnLockscreen,
+  );
 
   @override
   String toString() =>
       'CustomKeyCommand(action: ${action.wireName}, '
-      'modifiers: $modifiers, key: $key, command: $command)';
+      'modifiers: $modifiers, key: $key, command: $command, '
+      'allowOnLockscreen: $allowOnLockscreen)';
 }
 
 /// A rebinding of one of miracle's built-in commands.
+///
+/// An override replaces the command's default binding: once a command has an
+/// override, its default key combination no longer runs it. Adding several
+/// overrides for the same command binds it to each of their keys.
 class KeyCommandOverride {
   /// Creates an override of a built-in command's binding.
   const KeyCommandOverride({
@@ -421,7 +447,8 @@ class WorkspaceConfig {
 ///
 /// The `c1` to `d1` coefficients parameterise the easing curve; see
 /// <https://easings.net/> for what each one does. Curves that do not use a
-/// coefficient ignore it.
+/// coefficient ignore it. [scale] only applies to [AnimationType.grow] and
+/// [AnimationType.shrink].
 class BuiltInAnimation {
   /// Creates an animation.
   const BuiltInAnimation({
@@ -434,6 +461,7 @@ class BuiltInAnimation {
     this.c5 = 0.0,
     this.n1 = 0.0,
     this.d1 = 0.0,
+    this.scale = 0.0,
   });
 
   /// What the animation moves.
@@ -463,6 +491,18 @@ class BuiltInAnimation {
   /// The `d1` easing coefficient.
   final double d1;
 
+  /// The scale at the collapsed end of a grow or shrink animation.
+  ///
+  /// [AnimationType.grow] interpolates from this value up to 1, while
+  /// [AnimationType.shrink] interpolates from 1 down to it. The default of 0
+  /// scales the window all the way to nothing; a value close to 1, such as
+  /// 0.9, gives a subtle "pop" instead of a full zoom.
+  ///
+  /// Values above 1 are not recommended: the window is clipped to its own
+  /// area while it animates, so any overshoot is cropped rather than drawn.
+  /// Other animation types ignore this.
+  final double scale;
+
   /// A copy of this animation with the given fields replaced.
   BuiltInAnimation copyWith({
     AnimationType? type,
@@ -474,6 +514,7 @@ class BuiltInAnimation {
     double? c5,
     double? n1,
     double? d1,
+    double? scale,
   }) {
     return BuiltInAnimation(
       type: type ?? this.type,
@@ -485,6 +526,7 @@ class BuiltInAnimation {
       c5: c5 ?? this.c5,
       n1: n1 ?? this.n1,
       d1: d1 ?? this.d1,
+      scale: scale ?? this.scale,
     );
   }
 
@@ -499,10 +541,12 @@ class BuiltInAnimation {
       other.c4 == c4 &&
       other.c5 == c5 &&
       other.n1 == n1 &&
-      other.d1 == d1;
+      other.d1 == d1 &&
+      other.scale == scale;
 
   @override
-  int get hashCode => Object.hash(type, function, c1, c2, c3, c4, c5, n1, d1);
+  int get hashCode =>
+      Object.hash(type, function, c1, c2, c3, c4, c5, n1, d1, scale);
 
   @override
   String toString() =>

@@ -91,6 +91,16 @@ class Keybind {
   /// The stringified keysym, e.g. `x` or `Return`.
   final String xkbKeysymName;
 
+  /// Whether this keybind still runs while the session is locked.
+  ///
+  /// Only a keybind that runs a [command] can be allowed on the lock screen,
+  /// so this is `null` for one that runs an [action]. It is also `null` when
+  /// the compositor predates the field, as miracle before 0.12 does.
+  ///
+  /// See also:
+  /// * [CustomKeyCommand.allowOnLockscreen], the configuration setting
+  final bool? allowOnLockscreen;
+
   Keybind({
     required this.action,
     required this.actionName,
@@ -100,6 +110,7 @@ class Keybind {
     required this.configuredModifiers,
     required this.xkbKeysym,
     required this.xkbKeysymName,
+    this.allowOnLockscreen,
   });
 
   factory Keybind.fromJson(Map<String, dynamic> json) {
@@ -118,6 +129,7 @@ class Keybind {
           .toList(growable: false),
       xkbKeysym: asInt(json['xkb_keysym']),
       xkbKeysymName: asString(json['xkb_keysym_name']),
+      allowOnLockscreen: asBoolOrNull(json['allow_on_lockscreen']),
     );
   }
 
@@ -125,7 +137,8 @@ class Keybind {
   String toString() => 'Keybind(modifiers: '
       '${modifiers.modifiers.map((modifier) => modifier.wireName).toList()}, '
       'key: "$xkbKeysymName", '
-      '${actionName != null ? 'action: "$actionName"' : 'command: "$command"'})';
+      '${actionName != null ? 'action: "$actionName"' : 'command: "$command"'}'
+      '${allowOnLockscreen == true ? ', allowOnLockscreen: true' : ''})';
 }
 
 /// Created in response to a [MiracleConnection.getKeybinds] call.
