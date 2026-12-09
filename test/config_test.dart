@@ -456,6 +456,45 @@ void main() {
       });
     });
 
+    test('a custom key command keeps whether it runs on the lock screen', () {
+      config.customKeyCommands
+        ..add(const CustomKeyCommand(key: 30, command: 'locked'))
+        ..add(
+          const CustomKeyCommand(
+            key: 31,
+            command: 'unlocked',
+            allowOnLockscreen: true,
+          ),
+        );
+      // Read back before a save as well: the getter returns the struct by
+      // value, so a binding narrower than the C library's overruns its buffer.
+      expect(config.customKeyCommands.map((c) => c.allowOnLockscreen), <bool>[
+        false,
+        true,
+      ]);
+
+      config.customKeyCommands[0] = config.customKeyCommands[0].copyWith(
+        command: 'still locked',
+      );
+      expect(config.customKeyCommands[0].allowOnLockscreen, isFalse);
+      config.customKeyCommands[1] = config.customKeyCommands[1].copyWith(
+        command: 'still unlocked',
+      );
+      expect(config.customKeyCommands[1].allowOnLockscreen, isTrue);
+
+      final reloaded = _saveAndReload(config, directory);
+      addTearDown(reloaded.dispose);
+
+      expect(reloaded.customKeyCommands.toList(), const <CustomKeyCommand>[
+        CustomKeyCommand(key: 30, command: 'still locked'),
+        CustomKeyCommand(
+          key: 31,
+          command: 'still unlocked',
+          allowOnLockscreen: true,
+        ),
+      ]);
+    });
+
     test('plugins round-trip', () {
       config.plugins.add(const Plugin(path: '/usr/lib/plugin.so'));
       expect(config.plugins.single.path, '/usr/lib/plugin.so');
@@ -527,6 +566,24 @@ void main() {
 
       event.parts.removeAt(event.parts.length - 1);
       expect(event.parts, hasLength(originalLength));
+    });
+
+    test('a part keeps its scale', () {
+      final event = config.animateableEvents.first;
+      event.parts.add(
+        const BuiltInAnimation(
+          type: AnimationType.grow,
+          function: EaseFunction.linear,
+          scale: 0.75,
+        ),
+      );
+      expect(event.parts.last.scale, closeTo(0.75, 0.001));
+
+      event.parts[event.parts.length - 1] = event.parts.last.copyWith(
+        function: EaseFunction.easeOutQuad,
+      );
+      expect(event.parts.last.scale, closeTo(0.75, 0.001));
+      expect(event.parts.last.function, EaseFunction.easeOutQuad);
     });
 
     test('reset restores the default', () {

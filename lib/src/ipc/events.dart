@@ -211,12 +211,12 @@ class OutputEvent extends Event {
   final OutputChange change;
 
   OutputEvent({required this.change, super.raw})
-      : super(type: IpcType.ipcEventOutput);
+    : super(type: IpcType.ipcEventOutput);
 
   factory OutputEvent.fromJson(Map<String, dynamic> json) => OutputEvent(
-        change: OutputChange.fromString(asString(json['change'])),
-        raw: json,
-      );
+    change: OutputChange.fromString(asString(json['change'])),
+    raw: json,
+  );
 
   @override
   String toString() => 'OutputEvent(change: ${change.name})';
@@ -240,13 +240,13 @@ class ModeEvent extends Event {
   final bool pangoMarkup;
 
   ModeEvent({required this.mode, required this.pangoMarkup, super.raw})
-      : super(type: IpcType.ipcEventMode);
+    : super(type: IpcType.ipcEventMode);
 
   factory ModeEvent.fromJson(Map<String, dynamic> json) => ModeEvent(
-        mode: asString(json['change']),
-        pangoMarkup: asBool(json['pango_markup'], true),
-        raw: json,
-      );
+    mode: asString(json['change']),
+    pangoMarkup: asBool(json['pango_markup'], true),
+    raw: json,
+  );
 
   /// The name of the mode that is now active.
   String get change => mode;
@@ -320,16 +320,17 @@ class WindowEvent extends Event {
   final ContainerNode container;
 
   WindowEvent({required this.change, required this.container, super.raw})
-      : super(type: IpcType.ipcEventWindow);
+    : super(type: IpcType.ipcEventWindow);
 
   factory WindowEvent.fromJson(Map<String, dynamic> json) => WindowEvent(
-        change: WindowChange.fromString(asString(json['change'])),
-        container: ContainerNode.fromJson(asObject(json['container'])),
-        raw: json,
-      );
+    change: WindowChange.fromString(asString(json['change'])),
+    container: ContainerNode.fromJson(asObject(json['container'])),
+    raw: json,
+  );
 
   @override
-  String toString() => 'WindowEvent(change: ${change.name}, '
+  String toString() =>
+      'WindowEvent(change: ${change.name}, '
       'container: ${container.appId ?? container.name} (${container.id}))';
 }
 
@@ -381,21 +382,22 @@ class BindingInfo {
   });
 
   factory BindingInfo.fromJson(Map<String, dynamic> json) => BindingInfo(
-        command: asString(json['command']),
-        eventStateMask: asStringList(json['event_state_mask']),
-        inputCode: asInt(json['input_code']),
-        symbol: asStringOrNull(json['symbol']),
-        // The wiki documents `input_type`; miracle emits `type`.
-        inputType: BindingInputType.fromString(
-          asString(json['input_type'] ?? json['type']),
-        ),
-      );
+    command: asString(json['command']),
+    eventStateMask: asStringList(json['event_state_mask']),
+    inputCode: asInt(json['input_code']),
+    symbol: asStringOrNull(json['symbol']),
+    // The wiki documents `input_type`; miracle emits `type`.
+    inputType: BindingInputType.fromString(
+      asString(json['input_type'] ?? json['type']),
+    ),
+  );
 
   /// Whether [modifier] was held when the binding fired.
   bool hasModifier(String modifier) => eventStateMask.contains(modifier);
 
   @override
-  String toString() => 'BindingInfo(command: "$command", '
+  String toString() =>
+      'BindingInfo(command: "$command", '
       'modifiers: $eventStateMask, symbol: $symbol, '
       'inputType: ${inputType.name})';
 }
@@ -408,12 +410,12 @@ class BindingEvent extends Event {
   final BindingInfo binding;
 
   BindingEvent({required this.binding, super.raw})
-      : super(type: IpcType.ipcEventBinding);
+    : super(type: IpcType.ipcEventBinding);
 
   factory BindingEvent.fromJson(Map<String, dynamic> json) => BindingEvent(
-        binding: BindingInfo.fromJson(asObject(json['binding'])),
-        raw: json,
-      );
+    binding: BindingInfo.fromJson(asObject(json['binding'])),
+    raw: json,
+  );
 
   /// What happened, which is always `run`.
   String get change => 'run';
@@ -455,12 +457,12 @@ class ShutdownEvent extends Event {
   final ShutdownChange change;
 
   ShutdownEvent({required this.change, super.raw})
-      : super(type: IpcType.ipcEventShutdown);
+    : super(type: IpcType.ipcEventShutdown);
 
   factory ShutdownEvent.fromJson(Map<String, dynamic> json) => ShutdownEvent(
-        change: ShutdownChange.fromString(asString(json['change'])),
-        raw: json,
-      );
+    change: ShutdownChange.fromString(asString(json['change'])),
+    raw: json,
+  );
 
   @override
   String toString() => 'ShutdownEvent(change: ${change.name})';
@@ -481,13 +483,13 @@ class TickEvent extends Event {
   final String payload;
 
   TickEvent({required this.first, required this.payload, super.raw})
-      : super(type: IpcType.ipcEventTick);
+    : super(type: IpcType.ipcEventTick);
 
   factory TickEvent.fromJson(Map<String, dynamic> json) => TickEvent(
-        first: asBool(json['first']),
-        payload: asString(json['payload']),
-        raw: json,
-      );
+    first: asBool(json['first']),
+    payload: asString(json['payload']),
+    raw: json,
+  );
 
   /// The payload decoded as JSON, or `null` if it is empty or not JSON.
   Object? get jsonPayload {
@@ -551,12 +553,12 @@ class ConfigError {
   });
 
   factory ConfigError.fromJson(Map<String, dynamic> json) => ConfigError(
-        filename: asString(json['filename']),
-        line: asInt(json['line']),
-        column: asInt(json['column']),
-        level: ConfigErrorLevel.fromString(asString(json['level'])),
-        message: asString(json['message']),
-      );
+    filename: asString(json['filename']),
+    line: asInt(json['line']),
+    column: asInt(json['column']),
+    level: ConfigErrorLevel.fromString(asString(json['level'])),
+    message: asString(json['message']),
+  );
 
   @override
   String toString() => '$filename:$line:$column: ${level.name}: $message';
@@ -572,14 +574,14 @@ class ConfigErrorsEvent extends Event {
   final List<ConfigError> errors;
 
   ConfigErrorsEvent({required this.errors, super.raw})
-      : super(type: IpcType.ipcEventConfigErrors);
+    : super(type: IpcType.ipcEventConfigErrors);
 
   factory ConfigErrorsEvent.fromJson(List<dynamic> json) => ConfigErrorsEvent(
-        errors: asObjectList(json)
-            .map(ConfigError.fromJson)
-            .toList(growable: false),
-        raw: json,
-      );
+    errors: asObjectList(
+      json,
+    ).map(ConfigError.fromJson).toList(growable: false),
+    raw: json,
+  );
 
   /// Whether the configuration loaded with any problems at all.
   bool get hasProblems => errors.isNotEmpty;
@@ -615,13 +617,13 @@ class PluginEvent extends Event {
   final Object? payload;
 
   PluginEvent({required this.plugin, required this.payload, super.raw})
-      : super(type: IpcType.ipcEventPlugin);
+    : super(type: IpcType.ipcEventPlugin);
 
   factory PluginEvent.fromJson(Map<String, dynamic> json) => PluginEvent(
-        plugin: asString(json['plugin']),
-        payload: json['payload'],
-        raw: json,
-      );
+    plugin: asString(json['plugin']),
+    payload: json['payload'],
+    raw: json,
+  );
 
   /// The payload as a JSON object, or `null` if it is not one.
   Map<String, dynamic>? get payloadObject => asObjectOrNull(payload);

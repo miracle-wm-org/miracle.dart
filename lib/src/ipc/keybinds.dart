@@ -28,10 +28,9 @@ class KeybindModifiers {
 
   factory KeybindModifiers.fromJson(Map<String, dynamic> json) {
     return KeybindModifiers(
-      modifiers: asStringList(json['modifiers'])
-          .map(Modifier.fromString)
-          .whereType<Modifier>()
-          .toList(growable: false),
+      modifiers: asStringList(
+        json['modifiers'],
+      ).map(Modifier.fromString).whereType<Modifier>().toList(growable: false),
       mask: asInt(json['modifier_mask']),
     );
   }
@@ -40,7 +39,8 @@ class KeybindModifiers {
   bool has(Modifier modifier) => modifiers.contains(modifier);
 
   @override
-  String toString() => 'KeybindModifiers(modifiers: '
+  String toString() =>
+      'KeybindModifiers(modifiers: '
       '${modifiers.map((modifier) => modifier.wireName).toList()}, '
       'mask: $mask)';
 }
@@ -109,20 +109,21 @@ class Keybind {
           actionName == null ? null : BuiltInKeyCommand.fromString(actionName),
       actionName: actionName,
       command: asStringOrNull(json['command']),
-      keyboardAction:
-          KeyboardAction.fromString(asString(json['keyboard_action'])),
+      keyboardAction: KeyboardAction.fromString(
+        asString(json['keyboard_action']),
+      ),
       modifiers: KeybindModifiers.fromJson(json),
-      configuredModifiers: asStringList(json['configured_modifiers'])
-          .map(Modifier.fromString)
-          .whereType<Modifier>()
-          .toList(growable: false),
+      configuredModifiers: asStringList(
+        json['configured_modifiers'],
+      ).map(Modifier.fromString).whereType<Modifier>().toList(growable: false),
       xkbKeysym: asInt(json['xkb_keysym']),
       xkbKeysymName: asString(json['xkb_keysym_name']),
     );
   }
 
   @override
-  String toString() => 'Keybind(modifiers: '
+  String toString() =>
+      'Keybind(modifiers: '
       '${modifiers.modifiers.map((modifier) => modifier.wireName).toList()}, '
       'key: "$xkbKeysymName", '
       '${actionName != null ? 'action: "$actionName"' : 'command: "$command"'})';
@@ -147,15 +148,17 @@ class KeybindsResult {
 
   factory KeybindsResult.fromJson(Map<String, dynamic> json) {
     return KeybindsResult(
-      primaryModifier:
-          KeybindModifiers.fromJson(asObject(json['primary_modifier'])),
-      keybinds: asObjectList(json['keybinds'])
-          .map(Keybind.fromJson)
-          .toList(growable: false),
+      primaryModifier: KeybindModifiers.fromJson(
+        asObject(json['primary_modifier']),
+      ),
+      keybinds: asObjectList(
+        json['keybinds'],
+      ).map(Keybind.fromJson).toList(growable: false),
     );
   }
 
   @override
-  String toString() => 'KeybindsResult(primaryModifier: $primaryModifier, '
+  String toString() =>
+      'KeybindsResult(primaryModifier: $primaryModifier, '
       'keybinds: ${keybinds.length})';
 }

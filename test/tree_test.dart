@@ -102,7 +102,8 @@ void main() {
 
   setUp(() {
     tree = BaseNode.fromJson(
-        jsonDecode(_documentedTree) as Map<String, dynamic>);
+      jsonDecode(_documentedTree) as Map<String, dynamic>,
+    );
   });
 
   test('parses the documented tree', () {
@@ -171,29 +172,36 @@ void main() {
   test('parses the workspace placement policy', () {
     WorkspaceNode workspaceWith(Map<String, dynamic> extra) =>
         BaseNode.fromJson({
-          'id': 1,
-          'name': '1',
-          'type': 'workspace',
-          'rect': {'x': 0, 'y': 0, 'width': 10, 'height': 10},
-          ...extra,
-        }) as WorkspaceNode;
+              'id': 1,
+              'name': '1',
+              'type': 'workspace',
+              'rect': {'x': 0, 'y': 0, 'width': 10, 'height': 10},
+              ...extra,
+            })
+            as WorkspaceNode;
 
     expect(
-        workspaceWith({'policy': 'float'}).policy, WindowPlacementPolicy.float);
+      workspaceWith({'policy': 'float'}).policy,
+      WindowPlacementPolicy.float,
+    );
     // An unrecognized policy and a miracle that predates the field both read
     // as the tiling default, which is what those compositors do.
-    expect(workspaceWith({'policy': 'nonsense'}).policy,
-        WindowPlacementPolicy.tile);
+    expect(
+      workspaceWith({'policy': 'nonsense'}).policy,
+      WindowPlacementPolicy.tile,
+    );
     expect(workspaceWith({}).policy, WindowPlacementPolicy.tile);
   });
 
   test('parses a floating container', () {
-    final node = BaseNode.fromJson({
-      'id': 1,
-      'name': 'floater',
-      'type': 'floating_con',
-      'rect': {'x': 0, 'y': 0, 'width': 10, 'height': 10},
-    }) as ContainerNode;
+    final node =
+        BaseNode.fromJson({
+              'id': 1,
+              'name': 'floater',
+              'type': 'floating_con',
+              'rect': {'x': 0, 'y': 0, 'width': 10, 'height': 10},
+            })
+            as ContainerNode;
 
     expect(node.type, NodeType.floatingContainer);
     expect(node.isFloating, isTrue);
@@ -204,16 +212,18 @@ void main() {
   });
 
   test('parses a split container that omits pid and app_id', () {
-    final node = BaseNode.fromJson({
-      'id': 2,
-      'name': 'splith',
-      'type': 'con',
-      'layout': 'splith',
-      'rect': {'x': 0, 'y': 0, 'width': 10, 'height': 10},
-      'idle_inhibitors': <String, dynamic>{},
-      'window': null,
-      'nodes': <dynamic>[],
-    }) as ContainerNode;
+    final node =
+        BaseNode.fromJson({
+              'id': 2,
+              'name': 'splith',
+              'type': 'con',
+              'layout': 'splith',
+              'rect': {'x': 0, 'y': 0, 'width': 10, 'height': 10},
+              'idle_inhibitors': <String, dynamic>{},
+              'window': null,
+              'nodes': <dynamic>[],
+            })
+            as ContainerNode;
 
     expect(node.pid, isNull);
     expect(node.appId, isNull);
@@ -230,10 +240,13 @@ void main() {
 
     // The same tree with the window, and everything above it, urgent. miracle
     // propagates urgency up to the output when it builds the tree.
-    final urgent =
-        _documentedTree.replaceAll('"urgent": false', '"urgent": true');
-    final urgentTree =
-        BaseNode.fromJson(jsonDecode(urgent) as Map<String, dynamic>);
+    final urgent = _documentedTree.replaceAll(
+      '"urgent": false',
+      '"urgent": true',
+    );
+    final urgentTree = BaseNode.fromJson(
+      jsonDecode(urgent) as Map<String, dynamic>,
+    );
 
     // The root never carries the field, so it stays false.
     expect(urgentTree.isUrgent, isFalse);

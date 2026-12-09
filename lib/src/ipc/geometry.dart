@@ -63,11 +63,11 @@ class Rect {
 
   /// Serializes this rectangle back to its IPC representation.
   Map<String, dynamic> toJson() => {
-        'x': x,
-        'y': y,
-        'width': width,
-        'height': height,
-      };
+    'x': x,
+    'y': y,
+    'width': width,
+    'height': height,
+  };
 
   @override
   bool operator ==(Object other) =>

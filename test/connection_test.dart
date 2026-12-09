@@ -50,7 +50,7 @@ void main() {
 
     test('run sends a typed command', () async {
       replyWith([
-        {'success': true}
+        {'success': true},
       ]);
 
       await connection.run(MiracleCommand.workspace('2'));
@@ -69,8 +69,10 @@ void main() {
         MiracleCommand.swapWithMark('swapee'),
       ]);
 
-      expect(miracle.requests.single.$2,
-          'mark swapee; swap container with mark swapee');
+      expect(
+        miracle.requests.single.$2,
+        'mark swapee; swap container with mark swapee',
+      );
     });
 
     test('runOrThrow throws when miracle reports a failure', () async {
@@ -93,7 +95,7 @@ void main() {
           'focused': true,
           'output': 'eDP-1',
           'rect': {'x': 0, 'y': 23, 'width': 1920, 'height': 1057},
-        }
+        },
       ]);
 
       final workspaces = await connection.getWorkspaces();
@@ -104,8 +106,10 @@ void main() {
       expect(workspaces.single.urgent, isFalse);
       // So is `policy`, which pre-dates miracle's placement policies.
       expect(workspaces.single.policy, WindowPlacementPolicy.tile);
-      expect(workspaces.single.rect,
-          const Rect(x: 0, y: 23, width: 1920, height: 1057));
+      expect(
+        workspaces.single.rect,
+        const Rect(x: 0, y: 23, width: 1920, height: 1057),
+      );
     });
 
     test('GET_WORKSPACES reports an urgent workspace', () async {
@@ -118,7 +122,7 @@ void main() {
           'urgent': true,
           'output': 'eDP-1',
           'rect': {'x': 0, 'y': 23, 'width': 1920, 'height': 1057},
-        }
+        },
       ]);
 
       final workspaces = await connection.getWorkspaces();
@@ -137,7 +141,7 @@ void main() {
           'output': 'eDP-1',
           'policy': 'float',
           'rect': {'x': 0, 'y': 23, 'width': 1920, 'height': 1057},
-        }
+        },
       ]);
 
       final workspaces = await connection.getWorkspaces();
@@ -164,7 +168,7 @@ void main() {
             {'width': 1920, 'height': 1080, 'refresh': 60000},
           ],
           'current_mode': {'width': 1920, 'height': 1080, 'refresh': 60000},
-        }
+        },
       ]);
 
       final outputs = await connection.getOutputs();
@@ -182,14 +186,16 @@ void main() {
       expect(miracle.requests.single.$1, IpcType.ipcGetOutputs.value);
     });
 
-    test('GET_OUTPUTS survives an inactive output reporting scale -1',
-        () async {
-      replyWith([
-        {'name': 'HDMI-A-1', 'active': false, 'scale': -1},
-      ]);
+    test(
+      'GET_OUTPUTS survives an inactive output reporting scale -1',
+      () async {
+        replyWith([
+          {'name': 'HDMI-A-1', 'active': false, 'scale': -1},
+        ]);
 
-      expect((await connection.getOutputs()).single.scale, -1);
-    });
+        expect((await connection.getOutputs()).single.scale, -1);
+      },
+    );
 
     test('GET_MARKS returns the unique marks', () async {
       replyWith(['editor', 'browser']);
@@ -358,7 +364,7 @@ void main() {
             'output_focused': true,
             'workspace_id': 3,
             'workspace_name': '1',
-          }
+          },
         ],
       });
 
@@ -368,8 +374,10 @@ void main() {
       expect(state.windowUnderCursor, 12);
       expect(state.windowUnderCursorInfo?.appId, 'kitty');
       expect(state.windows.single.acceptsInputEverywhere, isTrue);
-      expect(state.windows.single.contentSize,
-          const Size(width: 796, height: 596));
+      expect(
+        state.windows.single.contentSize,
+        const Size(width: 796, height: 596),
+      );
       expect(state.windowsOnOutput('eDP-1'), hasLength(1));
       expect(miracle.requests.single.$1, IpcType.ipcGetDebugState.value);
     });
@@ -393,10 +401,10 @@ void main() {
         'response': {'toggled': true},
       });
 
-      final result = await connection.pluginCommand(
-        'my-plugin',
-        {'action': 'toggle', 'value': 42},
-      );
+      final result = await connection.pluginCommand('my-plugin', {
+        'action': 'toggle',
+        'value': 42,
+      });
 
       expect(result.success, isTrue);
       expect(result.responseObject, {'toggled': true});
@@ -421,8 +429,8 @@ void main() {
 
     test('concurrent requests of the same type resolve in order', () async {
       var replies = 0;
-      miracle.onRequest = (type, payload) =>
-          jsonEncode({'name': 'reply-${replies++}'});
+      miracle.onRequest =
+          (type, payload) => jsonEncode({'name': 'reply-${replies++}'});
 
       final results = await Future.wait([
         connection.sync(),
@@ -430,15 +438,20 @@ void main() {
         connection.sync(),
       ]);
 
-      expect(results.map((result) => result.name),
-          ['reply-0', 'reply-1', 'reply-2']);
+      expect(results.map((result) => result.name), [
+        'reply-0',
+        'reply-1',
+        'reply-2',
+      ]);
     });
 
     test('in-flight requests fail when the connection is closed', () async {
       // No reply is configured, so the request stays in flight.
       miracle.onRequest = null;
-      final expectation =
-          expectLater(connection.sync(), throwsA(isA<Exception>()));
+      final expectation = expectLater(
+        connection.sync(),
+        throwsA(isA<Exception>()),
+      );
       await miracle.stop();
 
       await expectation;
@@ -455,8 +468,10 @@ void main() {
       ]);
 
       expect(result.success, isTrue);
-      expect(jsonDecode(miracle.requests.single.$2),
-          ['workspace', 'config_errors']);
+      expect(jsonDecode(miracle.requests.single.$2), [
+        'workspace',
+        'config_errors',
+      ]);
     });
 
     test('mixes plugin namespaces in with event names', () async {
@@ -467,8 +482,11 @@ void main() {
         pluginNamespaces: ['my-plugin', 'other-plugin'],
       );
 
-      expect(jsonDecode(miracle.requests.single.$2),
-          ['workspace', 'my-plugin', 'other-plugin']);
+      expect(jsonDecode(miracle.requests.single.$2), [
+        'workspace',
+        'my-plugin',
+        'other-plugin',
+      ]);
     });
 
     test('subscribeToPlugin sends only the namespace', () async {
@@ -642,8 +660,10 @@ void main() {
 
       miracle
         ..pushEvent(IpcType.ipcEventOutput.value, {'change': 'unspecified'})
-        ..pushEvent(IpcType.ipcEventMode.value,
-            {'change': 'resize', 'pango_markup': true})
+        ..pushEvent(IpcType.ipcEventMode.value, {
+          'change': 'resize',
+          'pango_markup': true,
+        })
         ..pushEvent(IpcType.ipcEventBinding.value, {
           'change': 'run',
           'binding': {
@@ -774,8 +794,10 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
       final next = connection.workspaceEvents.first;
-      miracle.pushEvent(
-          IpcType.ipcEventWorkspace.value, {'change': 'init', 'current': null});
+      miracle.pushEvent(IpcType.ipcEventWorkspace.value, {
+        'change': 'init',
+        'current': null,
+      });
 
       expect(errors, isNotEmpty);
       expect((await next).change, WorkspaceChange.init);
@@ -786,11 +808,9 @@ void main() {
 
       // Cut the message in the middle of its header, so that the first read
       // does not even carry a full frame.
-      await miracle.pushEventInChunks(
-        IpcType.ipcEventWorkspace.value,
-        {'change': 'init'},
-        splitAt: 9,
-      );
+      await miracle.pushEventInChunks(IpcType.ipcEventWorkspace.value, {
+        'change': 'init',
+      }, splitAt: 9);
 
       expect((await event).change, WorkspaceChange.init);
     });
@@ -803,8 +823,10 @@ void main() {
         {'change': 'empty'},
       ]);
 
-      expect((await events).map((event) => event.change),
-          [WorkspaceChange.init, WorkspaceChange.empty]);
+      expect((await events).map((event) => event.change), [
+        WorkspaceChange.init,
+        WorkspaceChange.empty,
+      ]);
     });
   });
 }

@@ -88,8 +88,10 @@ void main() {
 
     test('ignores empty values and reports nothing when unset', () {
       expect(
-        MiracleConnection.resolveSocketPath(
-            {'MIRACLESOCK': '', 'SWAYSOCK': '/run/sway.sock'}),
+        MiracleConnection.resolveSocketPath({
+          'MIRACLESOCK': '',
+          'SWAYSOCK': '/run/sway.sock',
+        }),
         '/run/sway.sock',
       );
       expect(MiracleConnection.resolveSocketPath({}), isNull);
@@ -116,8 +118,10 @@ void main() {
   group('SubscriptionType', () {
     test('carries the wire name miracle expects', () {
       expect(SubscriptionType.configErrors.wireName, 'config_errors');
-      expect(SubscriptionType.fromWireName('config_errors'),
-          SubscriptionType.configErrors);
+      expect(
+        SubscriptionType.fromWireName('config_errors'),
+        SubscriptionType.configErrors,
+      );
       expect(SubscriptionType.fromWireName('my-plugin'), isNull);
     });
 

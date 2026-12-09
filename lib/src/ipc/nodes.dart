@@ -263,9 +263,9 @@ class IdleInhibitors {
   const IdleInhibitors({this.application, this.user});
 
   factory IdleInhibitors.fromJson(Map<String, dynamic> json) => IdleInhibitors(
-        application: asStringOrNull(json['application']),
-        user: asStringOrNull(json['user']),
-      );
+    application: asStringOrNull(json['application']),
+    user: asStringOrNull(json['user']),
+  );
 
   /// Reads idle inhibitors from [json], or `null` when they are absent.
   static IdleInhibitors? parseOrNull(Object? json) {
@@ -646,7 +646,8 @@ class OutputNode extends BaseNode {
       model: asString(json['model'], 'Unknown'),
       serial: asString(json['serial'], 'Unknown'),
       transform:
-          OutputTransform.parseOrNull(json['transform']) ?? OutputTransform.normal,
+          OutputTransform.parseOrNull(json['transform']) ??
+          OutputTransform.normal,
       layout: ContainerLayout.parse(json['layout']),
       orientation: asString(json['orientation'], 'none'),
       visible: asBool(json['visible']),
@@ -672,8 +673,10 @@ class OutputNode extends BaseNode {
     final indent = '  ' * depth;
     final rectStr = '(${rect.x}, ${rect.y}, ${rect.width}x${rect.height})';
     final buffer = StringBuffer();
-    buffer.writeln('$indent[OUTPUT] id=$id, name="$name", active=$active, '
-        'scale=$scale, rect=$rectStr');
+    buffer.writeln(
+      '$indent[OUTPUT] id=$id, name="$name", active=$active, '
+      'scale=$scale, rect=$rectStr',
+    );
     for (var child in nodes) {
       buffer.write(child.treeString(depth + 1));
     }
@@ -802,9 +805,11 @@ class WorkspaceNode extends BaseNode {
     final indent = '  ' * depth;
     final rectStr = '(${rect.x}, ${rect.y}, ${rect.width}x${rect.height})';
     final buffer = StringBuffer();
-    buffer.writeln('$indent[WORKSPACE] id=$id, name="$name", num=$num, '
-        'layout=${layout.name}, policy=${policy.name}, focused=$focused, '
-        'visible=$visible, output=$output, rect=$rectStr');
+    buffer.writeln(
+      '$indent[WORKSPACE] id=$id, name="$name", num=$num, '
+      'layout=${layout.name}, policy=${policy.name}, focused=$focused, '
+      'visible=$visible, output=$output, rect=$rectStr',
+    );
     if (floatingNodes.isNotEmpty) {
       buffer.writeln('$indent  Floating nodes:');
       for (var child in floatingNodes) {
@@ -946,7 +951,8 @@ class ContainerNode extends BaseNode {
       id: asInt(json['id']),
       name: asString(json['name']),
       rect: Rect.parse(json['rect']),
-      type: NodeType.fromString(asString(json['type'], 'con')) ??
+      type:
+          NodeType.fromString(asString(json['type'], 'con')) ??
           NodeType.container,
       focused: asBool(json['focused']),
       focus: asList(json['focus']).map(asInt).toList(growable: false),
@@ -999,8 +1005,10 @@ class ContainerNode extends BaseNode {
     final pidInfo = pid != null ? ', pid=$pid' : '';
     final appIdInfo = appId != null ? ', app_id="$appId"' : '';
     final buffer = StringBuffer();
-    buffer.writeln('$indent[CONTAINER] id=$id, name="$name", '
-        'layout=${layout.name}, focused=$focused$windowInfo$pidInfo$appIdInfo, rect=$rectStr');
+    buffer.writeln(
+      '$indent[CONTAINER] id=$id, name="$name", '
+      'layout=${layout.name}, focused=$focused$windowInfo$pidInfo$appIdInfo, rect=$rectStr',
+    );
     if (floatingNodes.isNotEmpty) {
       buffer.writeln('$indent  Floating nodes:');
       for (var child in floatingNodes) {

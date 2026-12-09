@@ -243,8 +243,9 @@ class MiracleConnection extends Stream<Event> {
 
   /// Starts listening for incoming messages from the socket
   void _startListening(
-      void Function(Object error, StackTrace stackTrace)? onSocketError,
-      void Function()? onSocketDone) {
+    void Function(Object error, StackTrace stackTrace)? onSocketError,
+    void Function()? onSocketDone,
+  ) {
     final socket = _socket;
     if (socket == null) {
       throw MiracleConnectionException('Not connected');
@@ -276,9 +277,10 @@ class MiracleConnection extends Stream<Event> {
 
   /// Handles incoming data from the socket
   void _onData(List<int> data) {
-    final combined = Uint8List(_buffer.length + data.length)
-      ..setRange(0, _buffer.length, _buffer)
-      ..setRange(_buffer.length, _buffer.length + data.length, data);
+    final combined =
+        Uint8List(_buffer.length + data.length)
+          ..setRange(0, _buffer.length, _buffer)
+          ..setRange(_buffer.length, _buffer.length + data.length, data);
 
     var offset = 0;
     while (combined.length - offset >= _headerSize) {
@@ -317,13 +319,15 @@ class MiracleConnection extends Stream<Event> {
       );
       offset += totalMessageSize;
 
-      _handleMessage(IpcType.fromValue(payloadTypeValue), payloadTypeValue,
-          payload);
+      _handleMessage(
+        IpcType.fromValue(payloadTypeValue),
+        payloadTypeValue,
+        payload,
+      );
     }
 
-    _buffer = offset == 0
-        ? combined
-        : Uint8List.fromList(combined.sublist(offset));
+    _buffer =
+        offset == 0 ? combined : Uint8List.fromList(combined.sublist(offset));
   }
 
   /// Handles a complete parsed message
@@ -428,10 +432,13 @@ class MiracleConnection extends Stream<Event> {
 
     final timeout = _requestTimeout;
     if (timeout == null) return completer.future;
-    return completer.future.timeout(timeout, onTimeout: () {
-      queue.remove(completer);
-      throw TimeoutException('miracle did not reply to $type', timeout);
-    });
+    return completer.future.timeout(
+      timeout,
+      onTimeout: () {
+        queue.remove(completer);
+        throw TimeoutException('miracle did not reply to $type', timeout);
+      },
+    );
   }
 
   /// Sends the provided [command] string to the IPC server.
@@ -443,11 +450,10 @@ class MiracleConnection extends Stream<Event> {
   ///
   /// Throws a [MiracleConnectionException] if not connected.
   Future<List<CommandResult>> command(String command) async {
-    final response =
-        await _sendAndAwaitResponse(IpcType.ipcCommand, command);
-    return asObjectList(jsonDecode(response))
-        .map(CommandResult.fromJson)
-        .toList(growable: false);
+    final response = await _sendAndAwaitResponse(IpcType.ipcCommand, command);
+    return asObjectList(
+      jsonDecode(response),
+    ).map(CommandResult.fromJson).toList(growable: false);
   }
 
   /// Sends a single typed [command] to miracle.
@@ -483,11 +489,10 @@ class MiracleConnection extends Stream<Event> {
   ///
   /// Throws a [MiracleConnectionException] if not connected.
   Future<List<WorkspaceResult>> getWorkspaces() async {
-    final response =
-        await _sendAndAwaitResponse(IpcType.ipcGetWorkspaces, '');
-    return asObjectList(jsonDecode(response))
-        .map(WorkspaceResult.fromJson)
-        .toList(growable: false);
+    final response = await _sendAndAwaitResponse(IpcType.ipcGetWorkspaces, '');
+    return asObjectList(
+      jsonDecode(response),
+    ).map(WorkspaceResult.fromJson).toList(growable: false);
   }
 
   /// Gets the list of outputs.
@@ -498,9 +503,9 @@ class MiracleConnection extends Stream<Event> {
   /// Throws a [MiracleConnectionException] if not connected.
   Future<List<OutputResult>> getOutputs() async {
     final response = await _sendAndAwaitResponse(IpcType.ipcGetOutputs, '');
-    return asObjectList(jsonDecode(response))
-        .map(OutputResult.fromJson)
-        .toList(growable: false);
+    return asObjectList(
+      jsonDecode(response),
+    ).map(OutputResult.fromJson).toList(growable: false);
   }
 
   /// Gets the window tree structure.
@@ -541,8 +546,10 @@ class MiracleConnection extends Stream<Event> {
   ///
   /// Throws a [MiracleConnectionException] if not connected.
   Future<BindingModesResult> getBindingModes() async {
-    final response =
-        await _sendAndAwaitResponse(IpcType.ipcGetBindingModes, '');
+    final response = await _sendAndAwaitResponse(
+      IpcType.ipcGetBindingModes,
+      '',
+    );
     return BindingModesResult.fromJson(asList(jsonDecode(response)));
   }
 
@@ -553,8 +560,10 @@ class MiracleConnection extends Stream<Event> {
   ///
   /// Throws a [MiracleConnectionException] if not connected.
   Future<BindingStateResult> getBindingState() async {
-    final response =
-        await _sendAndAwaitResponse(IpcType.ipcGetBindingState, '');
+    final response = await _sendAndAwaitResponse(
+      IpcType.ipcGetBindingState,
+      '',
+    );
     return BindingStateResult.fromJson(asObject(jsonDecode(response)));
   }
 
@@ -623,8 +632,7 @@ class MiracleConnection extends Stream<Event> {
       String string => string,
       _ => jsonEncode(payload),
     };
-    final response =
-        await _sendAndAwaitResponse(IpcType.ipcSendTick, encoded);
+    final response = await _sendAndAwaitResponse(IpcType.ipcSendTick, encoded);
     return TickResult.fromJson(asObject(jsonDecode(response)));
   }
 
@@ -672,8 +680,7 @@ class MiracleConnection extends Stream<Event> {
       ...events.map((event) => event.wireName),
       ...pluginNamespaces,
     ]);
-    final response =
-        await _sendAndAwaitResponse(IpcType.ipcSubscribe, payload);
+    final response = await _sendAndAwaitResponse(IpcType.ipcSubscribe, payload);
     return SubscribeResult.fromJson(asObject(jsonDecode(response)));
   }
 

@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.5.0
+
+Brings the configuration bindings up to `libmiracle-wm-c` 0.12.0. Two of its
+structs had grown since the vendored header was taken, and both cross the FFI
+boundary by value, so against 0.12 every read of a custom key command or an
+animation part wrote past the end of the buffer Dart had allocated for it. That
+corrupted the caller's stack and crashed the process. The structs now match, and
+the new fields are part of the API.
+
+### Fixes
+
+- `miracle_custom_key_command_t` gains `allow_on_lockscreen`, and
+  `miracle_built_in_animation_t` gains `scale`. The bindings are regenerated
+  from miracle-wm v0.12.0.
+
+### API additions
+
+- `CustomKeyCommand.allowOnLockscreen`: whether miracle runs the command while
+  the session is locked. Defaults to `false`, as miracle's does.
+- `BuiltInAnimation.scale`: the scale at the collapsed end of a `grow` or
+  `shrink` animation. Defaults to `0`.
+- `AnimationType.windowResize` (`window_resize`).
+
 ## 2.4.0
 
 Adds support for miracle's per-workspace window placement policy. A workspace
