@@ -35,20 +35,24 @@ class BorderConfig {
     }
   }
 
-  /// The border's thickness, in pixels.
+  /// The border's thickness, in pixels. Defaults to 2.
   int get size => _read.size;
   set size(int value) => _update((border) => border.size = value);
 
-  /// The radius of the border's rounded corners, in pixels.
+  /// The radius of the border's rounded corners, in pixels. Defaults to 8.
   double get radius => _read.radius;
   set radius(double value) => _update((border) => border.radius = value);
 
   /// The border colour of the focused window.
+  ///
+  /// Defaults to opaque `#FBDA25`.
   RgbaColor get focusColor => _readColor(_read.focus_color);
   set focusColor(RgbaColor value) =>
       _update((border) => _writeColor(border.focus_color, value));
 
   /// The border colour of unfocused windows.
+  ///
+  /// Defaults to opaque `#55595C`.
   RgbaColor get color => _readColor(_read.color);
   set color(RgbaColor value) =>
       _update((border) => _writeColor(border.color, value));

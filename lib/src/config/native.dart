@@ -52,7 +52,7 @@ void _ensureLoaded() {
 
   _loadFailure =
       'Could not load ${_libraryNames.join(' or ')}. Install miracle-wm '
-      '(0.10 or newer), or add the library to LD_LIBRARY_PATH. Searched '
+      '(0.12 or newer), or add the library to LD_LIBRARY_PATH. Searched '
       '${_librarySearchPaths.join(', ')}.';
 }
 

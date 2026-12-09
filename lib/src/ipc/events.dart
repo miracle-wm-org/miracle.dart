@@ -233,7 +233,7 @@ class ModeEvent extends Event {
   ///
   /// This is one of the modes listed by
   /// [MiracleConnection.getBindingModes]: `default`, `resize`, `dragging`,
-  /// `moving` or `overview`.
+  /// `moving`, `overview` or `locked`.
   final String mode;
 
   /// Whether the mode name contains pango markup, which is always `true`.
@@ -253,6 +253,14 @@ class ModeEvent extends Event {
 
   /// Whether the default binding mode is active.
   bool get isDefault => mode == 'default';
+
+  /// Whether the session is locked.
+  ///
+  /// While it is, miracle refuses every IPC command and every key binding
+  /// except those allowed on the lock screen with
+  /// `CustomKeyCommand.allowOnLockscreen`. Miracle before 0.12 does not
+  /// report this mode.
+  bool get isLocked => mode == 'locked';
 
   @override
   String toString() => 'ModeEvent(mode: "$mode")';

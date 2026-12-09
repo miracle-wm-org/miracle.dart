@@ -84,6 +84,20 @@ void main() {
       );
     });
 
+    test('a locked session refuses every command', () async {
+      replyWith([
+        {'success': false, 'error': 'The session is locked'},
+        {'success': false, 'error': 'The session is locked'},
+      ]);
+
+      final results = await connection.command('workspace 2; nop');
+
+      expect(results, hasLength(2));
+      expect(results.every((result) => !result.success), isTrue);
+      expect(results.first.parseError, isFalse);
+      expect(results.first.error, 'The session is locked');
+    });
+
     test('GET_WORKSPACES tolerates the fields miracle omits', () async {
       replyWith([
         {
@@ -239,6 +253,7 @@ void main() {
             'configured_modifiers': ['primary'],
             'xkb_keysym': 120,
             'xkb_keysym_name': 'x',
+            'allow_on_lockscreen': true,
           },
           {
             'action': 'toggle_floating',
@@ -249,6 +264,7 @@ void main() {
             'configured_modifiers': ['primary', 'shift'],
             'xkb_keysym': 32,
             'xkb_keysym_name': 'space',
+            'allow_on_lockscreen': null,
           },
           {
             'action': 'do_a_barrel_roll',
@@ -280,12 +296,15 @@ void main() {
       expect(command.configuredModifiers, [Modifier.primary]);
       expect(command.xkbKeysym, 120);
       expect(command.xkbKeysymName, 'x');
+      expect(command.allowOnLockscreen, isTrue);
+      expect(command.toString(), contains('allowOnLockscreen: true'));
 
       final builtIn = result.keybinds[1];
       expect(builtIn.action, BuiltInKeyCommand.toggleFloating);
       expect(builtIn.actionName, 'toggle_floating');
       expect(builtIn.command, isNull);
       expect(builtIn.configuredModifiers, [Modifier.primary, Modifier.shift]);
+      expect(builtIn.allowOnLockscreen, isNull);
 
       // An action this package does not know about is still visible by name,
       // and an unknown modifier is skipped without losing the mask.
@@ -295,6 +314,8 @@ void main() {
       expect(unknown.keyboardAction, KeyboardAction.up);
       expect(unknown.modifiers.modifiers, [Modifier.meta]);
       expect(unknown.modifiers.mask, 4096 | 1 << 20);
+      // Miracle before 0.12 does not send allow_on_lockscreen at all.
+      expect(unknown.allowOnLockscreen, isNull);
 
       expect(miracle.requests.single.$1, IpcType.ipcGetKeybinds.value);
       expect(miracle.requests.single.$2, isEmpty);
@@ -637,6 +658,18 @@ void main() {
       expect(workspace.current?.urgent, isTrue);
     });
 
+    test('reports the locked mode', () async {
+      final event = connection.modeEvents.first;
+
+      miracle.pushEvent(IpcType.ipcEventMode.value,
+          {'change': 'locked', 'pango_markup': true});
+
+      final mode = await event;
+      expect(mode.mode, 'locked');
+      expect(mode.isLocked, isTrue);
+      expect(mode.isDefault, isFalse);
+    });
+
     test('delivers output, mode, binding, shutdown and tick events', () async {
       final events = connection.take(5).toList();
 
@@ -662,6 +695,7 @@ void main() {
       expect((received[0] as OutputEvent).change, OutputChange.unspecified);
       expect((received[1] as ModeEvent).mode, 'resize');
       expect((received[1] as ModeEvent).isDefault, isFalse);
+      expect((received[1] as ModeEvent).isLocked, isFalse);
 
       final binding = received[2] as BindingEvent;
       expect(binding.binding.command, 'workspace 2');

@@ -3034,19 +3034,19 @@ final class miracle_animateable_event_t extends ffi.Struct {
 
 /// The configuration for window borders.
 final class miracle_border_config_t extends ffi.Struct {
-  /// The size of the border in pixels.
+  /// The size of the border in pixels. Defaults to 2.
   @ffi.Int()
   external int size;
 
-  /// The radius of the border in pixels.
+  /// The radius of the border in pixels. Defaults to 8.
   @ffi.Float()
   external double radius;
 
-  /// The RGBA color of the border when focused.
+  /// The RGBA color of the border when focused. Defaults to 0xFBDA25FF.
   @ffi.Array.multi([4])
   external ffi.Array<ffi.Float> focus_color;
 
-  /// The RGBA color of the border when not focused.
+  /// The RGBA color of the border when not focused. Defaults to 0x55595CFF.
   @ffi.Array.multi([4])
   external ffi.Array<ffi.Float> color;
 }
@@ -3109,6 +3109,19 @@ final class miracle_built_in_animation_t extends ffi.Struct {
   @ffi.Float()
   external double d1;
 
+  /// The scale at the collapsed end of a grow or shrink animation.
+  ///
+  /// `grow` interpolates from this value up to 1, while `shrink`
+  /// interpolates from 1 down to this value. The default of 0 means
+  /// that the window scales all the way to nothing. A value close to 1
+  /// (e.g. 0.9) produces a subtle "pop" instead of a full zoom.
+  ///
+  /// Values above 1 are not recommended, as the window is clipped to
+  /// its own area while animating and so any overshoot is cropped
+  /// rather than drawn.
+  @ffi.Float()
+  external double scale;
+
   static ffi.Pointer<miracle_built_in_animation_t> $allocate(
     ffi.Allocator $allocator, {
     required int type,
@@ -3120,6 +3133,7 @@ final class miracle_built_in_animation_t extends ffi.Struct {
     required double c5,
     required double n1,
     required double d1,
+    required double scale,
   }) =>
       $allocator<miracle_built_in_animation_t>()
         ..ref.type = type
@@ -3130,7 +3144,8 @@ final class miracle_built_in_animation_t extends ffi.Struct {
         ..ref.c4 = c4
         ..ref.c5 = c5
         ..ref.n1 = n1
-        ..ref.d1 = d1;
+        ..ref.d1 = d1
+        ..ref.scale = scale;
 }
 
 /// Describes an internal keybind that is overridden by this keybind.
@@ -3375,18 +3390,24 @@ final class miracle_custom_key_command_t extends ffi.Struct {
   /// The command that will be triggered by this key combination.
   external ffi.Pointer<ffi.Char> command;
 
+  /// Whether the command may run while the session is locked.
+  @ffi.Bool()
+  external bool allow_on_lockscreen;
+
   static ffi.Pointer<miracle_custom_key_command_t> $allocate(
     ffi.Allocator $allocator, {
     required int action,
     required int modifiers,
     required int key,
     required ffi.Pointer<ffi.Char> command,
+    required bool allow_on_lockscreen,
   }) =>
       $allocator<miracle_custom_key_command_t>()
         ..ref.action = action
         ..ref.modifiers = modifiers
         ..ref.key = key
-        ..ref.command = command;
+        ..ref.command = command
+        ..ref.allow_on_lockscreen = allow_on_lockscreen;
 }
 
 /// The drag and drop configuration.
