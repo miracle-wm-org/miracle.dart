@@ -26,22 +26,19 @@ class CommandResult {
   /// This is always `null` when [success] is `true`.
   final String? error;
 
-  CommandResult({
-    required this.success,
-    this.parseError = false,
-    this.error,
-  });
+  CommandResult({required this.success, this.parseError = false, this.error});
 
   factory CommandResult.fromJson(Map<String, dynamic> json) => CommandResult(
-        success: asBool(json['success']),
-        parseError: asBool(json['parse_error']),
-        error: asStringOrNull(json['error']),
-      );
+    success: asBool(json['success']),
+    parseError: asBool(json['parse_error']),
+    error: asStringOrNull(json['error']),
+  );
 
   @override
-  String toString() => success
-      ? 'CommandResult(success: true)'
-      : 'CommandResult(success: false, parseError: $parseError, error: $error)';
+  String toString() =>
+      success
+          ? 'CommandResult(success: true)'
+          : 'CommandResult(success: false, parseError: $parseError, error: $error)';
 }
 
 /// Thrown when a command sent to miracle failed.
@@ -154,7 +151,8 @@ class WorkspaceResult {
   }
 
   @override
-  String toString() => 'WorkspaceResult(num: $num, name: "$name", '
+  String toString() =>
+      'WorkspaceResult(num: $num, name: "$name", '
       'visible: $visible, focused: $focused, output: "$output", '
       'policy: ${policy.name}, rect: $rect)';
 }
@@ -254,7 +252,8 @@ class OutputResult {
   }
 
   @override
-  String toString() => 'OutputResult(name: "$name", make: "$make", '
+  String toString() =>
+      'OutputResult(name: "$name", make: "$make", '
       'model: "$model", active: $active, primary: $primary, scale: $scale, '
       'currentWorkspace: $currentWorkspace, currentMode: $currentMode)';
 }
@@ -439,11 +438,7 @@ class PluginCommandResult {
   /// A human-readable error message, present when [success] is `false`.
   final String? error;
 
-  PluginCommandResult({
-    required this.success,
-    this.response,
-    this.error,
-  });
+  PluginCommandResult({required this.success, this.response, this.error});
 
   factory PluginCommandResult.fromJson(Map<String, dynamic> json) =>
       PluginCommandResult(
@@ -456,7 +451,8 @@ class PluginCommandResult {
   Map<String, dynamic>? get responseObject => asObjectOrNull(response);
 
   @override
-  String toString() => success
-      ? 'PluginCommandResult(success: true, response: $response)'
-      : 'PluginCommandResult(success: false, error: $error)';
+  String toString() =>
+      success
+          ? 'PluginCommandResult(success: true, response: $response)'
+          : 'PluginCommandResult(success: false, error: $error)';
 }

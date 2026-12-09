@@ -47,23 +47,26 @@ class FakeMiracle {
     if (!_clientConnected.isCompleted) _clientConnected.complete();
 
     var buffer = Uint8List(0);
-    socket.listen(onDone: () => _clients.remove(socket),
-        onError: (Object _) => _clients.remove(socket), (data) {
-      buffer = Uint8List.fromList([...buffer, ...data]);
-      while (buffer.length >= _headerSize) {
-        final view = ByteData.sublistView(buffer);
-        final length = view.getUint32(6, Endian.host);
-        final type = view.getUint32(10, Endian.host);
-        if (buffer.length < _headerSize + length) break;
-        final payload = utf8.decode(
-          Uint8List.sublistView(buffer, _headerSize, _headerSize + length),
-        );
-        buffer = Uint8List.fromList(buffer.sublist(_headerSize + length));
-        requests.add((type, payload));
-        final reply = onRequest?.call(type, payload);
-        if (reply != null) _send(socket, type, reply);
-      }
-    });
+    socket.listen(
+      onDone: () => _clients.remove(socket),
+      onError: (Object _) => _clients.remove(socket),
+      (data) {
+        buffer = Uint8List.fromList([...buffer, ...data]);
+        while (buffer.length >= _headerSize) {
+          final view = ByteData.sublistView(buffer);
+          final length = view.getUint32(6, Endian.host);
+          final type = view.getUint32(10, Endian.host);
+          if (buffer.length < _headerSize + length) break;
+          final payload = utf8.decode(
+            Uint8List.sublistView(buffer, _headerSize, _headerSize + length),
+          );
+          buffer = Uint8List.fromList(buffer.sublist(_headerSize + length));
+          requests.add((type, payload));
+          final reply = onRequest?.call(type, payload);
+          if (reply != null) _send(socket, type, reply);
+        }
+      },
+    );
   }
 
   /// Pushes an event of [type] carrying [payload] to every client.

@@ -489,6 +489,9 @@ extern "C"
 
         /// The command that will be triggered by this key combination.
         const char* command;
+
+        /// Whether the command may run while the session is locked.
+        bool allow_on_lockscreen;
     } miracle_custom_key_command_t;
 
     /// Retrieve the number of custom keybinds in the \p config.
@@ -713,16 +716,16 @@ extern "C"
     // The configuration for window borders.
     typedef struct
     {
-        /// The size of the border in pixels.
+        /// The size of the border in pixels. Defaults to 2.
         int size;
 
-        /// The radius of the border in pixels.
+        /// The radius of the border in pixels. Defaults to 8.
         float radius;
 
-        /// The RGBA color of the border when focused.
+        /// The RGBA color of the border when focused. Defaults to 0xFBDA25FF.
         float focus_color[4];
 
-        /// The RGBA color of the border when not focused.
+        /// The RGBA color of the border when not focused. Defaults to 0x55595CFF.
         float color[4];
     } miracle_border_config_t;
 
@@ -820,6 +823,18 @@ extern "C"
         ///
         /// See https://easings.net/.
         float d1;
+
+        /// The scale at the collapsed end of a grow or shrink animation.
+        ///
+        /// `grow` interpolates from this value up to 1, while `shrink`
+        /// interpolates from 1 down to this value. The default of 0 means
+        /// that the window scales all the way to nothing. A value close to 1
+        /// (e.g. 0.9) produces a subtle "pop" instead of a full zoom.
+        ///
+        /// Values above 1 are not recommended, as the window is clipped to
+        /// its own area while animating and so any overshoot is cropped
+        /// rather than drawn.
+        float scale;
     } miracle_built_in_animation_t;
 
     /// Retrieve the number of animateable events.

@@ -318,19 +318,20 @@ class Criteria {
   bool get isEmpty => _parts.isEmpty;
 
   List<String> get _parts => [
-        if (appId != null) 'app_id=${quoteArgument(appId!, force: true)}',
-        if (className != null) 'class=${quoteArgument(className!, force: true)}',
-        if (instance != null) 'instance=${quoteArgument(instance!, force: true)}',
-        if (title != null) 'title=${quoteArgument(title!, force: true)}',
-        if (pid != null) 'pid=$pid',
-        if (mark != null) 'con_mark=${quoteArgument(mark!, force: true)}',
-        if (containerId != null) 'con_id=$containerId',
-        if (workspace != null) 'workspace=${quoteArgument(workspace!, force: true)}',
-        if (urgent != null) 'urgent=${quoteArgument(urgent!, force: true)}',
-        if (floating) 'floating',
-        if (tiling) 'tiling',
-        if (all) 'all',
-      ];
+    if (appId != null) 'app_id=${quoteArgument(appId!, force: true)}',
+    if (className != null) 'class=${quoteArgument(className!, force: true)}',
+    if (instance != null) 'instance=${quoteArgument(instance!, force: true)}',
+    if (title != null) 'title=${quoteArgument(title!, force: true)}',
+    if (pid != null) 'pid=$pid',
+    if (mark != null) 'con_mark=${quoteArgument(mark!, force: true)}',
+    if (containerId != null) 'con_id=$containerId',
+    if (workspace != null)
+      'workspace=${quoteArgument(workspace!, force: true)}',
+    if (urgent != null) 'urgent=${quoteArgument(urgent!, force: true)}',
+    if (floating) 'floating',
+    if (tiling) 'tiling',
+    if (all) 'all',
+  ];
 
   @override
   String toString() => '[${_parts.join(' ')}]';
@@ -341,9 +342,8 @@ class Criteria {
 /// A value is quoted when it contains whitespace or a quote, or when [force]
 /// is set, as criteria values always require quoting.
 String quoteArgument(String value, {bool force = false}) {
-  final needsQuotes = force ||
-      value.isEmpty ||
-      value.contains(RegExp(r'[\s";\[\]]'));
+  final needsQuotes =
+      force || value.isEmpty || value.contains(RegExp(r'[\s";\[\]]'));
   if (!needsQuotes) return value;
   final escaped = value.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
   return '"$escaped"';
@@ -386,8 +386,7 @@ class MiracleCommand {
   ///
   /// See <https://wiki.miracle-wm.org/develop/ipc/commands/exec/>.
   factory MiracleCommand.exec(String program, {bool noStartupId = false}) =>
-      MiracleCommand._(
-          'exec ${noStartupId ? '--no-startup-id ' : ''}$program');
+      MiracleCommand._('exec ${noStartupId ? '--no-startup-id ' : ''}$program');
 
   /// Makes the current window a split container along [direction].
   ///
@@ -415,7 +414,8 @@ class MiracleCommand {
       throw ArgumentError.value(modes, 'modes', 'must not be empty');
     }
     return MiracleCommand._(
-        'layout toggle ${modes.map((mode) => mode.wireName).join(' ')}');
+      'layout toggle ${modes.map((mode) => mode.wireName).join(' ')}',
+    );
   }
 
   /// Focuses the container in [direction].
@@ -443,9 +443,9 @@ class MiracleCommand {
   factory MiracleCommand.focusSibling(
     FocusSibling sibling, {
     bool includeNonLeaf = false,
-  }) =>
-      MiracleCommand._(
-          'focus ${sibling.wireName}${includeNonLeaf ? ' sibling' : ''}');
+  }) => MiracleCommand._(
+    'focus ${sibling.wireName}${includeNonLeaf ? ' sibling' : ''}',
+  );
 
   /// Focuses an output.
   factory MiracleCommand.focusOutput(OutputSelector output) =>
@@ -472,9 +472,9 @@ class MiracleCommand {
     int y, {
     SizeUnit xUnit = SizeUnit.px,
     SizeUnit yUnit = SizeUnit.px,
-  }) =>
-      MiracleCommand._(
-          'move position $x ${xUnit.wireName} $y ${yUnit.wireName}');
+  }) => MiracleCommand._(
+    'move position $x ${xUnit.wireName} $y ${yUnit.wireName}',
+  );
 
   /// Centers the selected container on its output.
   ///
@@ -494,17 +494,17 @@ class MiracleCommand {
   factory MiracleCommand.moveToWorkspace(
     String name, {
     bool noAutoBackAndForth = false,
-  }) =>
-      MiracleCommand._('move ${noAutoBackAndForth ? '--no-auto-back-and-forth '
-          : ''}container to workspace ${quoteArgument(name)}');
+  }) => MiracleCommand._(
+    'move ${noAutoBackAndForth ? '--no-auto-back-and-forth ' : ''}container to workspace ${quoteArgument(name)}',
+  );
 
   /// Moves the selected container to the workspace numbered [name].
   factory MiracleCommand.moveToWorkspaceNumber(
     String name, {
     bool noAutoBackAndForth = false,
-  }) =>
-      MiracleCommand._('move ${noAutoBackAndForth ? '--no-auto-back-and-forth '
-          : ''}container to workspace number ${quoteArgument(name)}');
+  }) => MiracleCommand._(
+    'move ${noAutoBackAndForth ? '--no-auto-back-and-forth ' : ''}container to workspace number ${quoteArgument(name)}',
+  );
 
   /// Moves the selected container to a workspace relative to the current one.
   factory MiracleCommand.moveToRelativeWorkspace(RelativeWorkspace workspace) =>
@@ -567,9 +567,9 @@ class MiracleCommand {
     ResizeAxis axis,
     int amount, {
     SizeUnit unit = SizeUnit.px,
-  }) =>
-      MiracleCommand._(
-          'resize ${mode.wireName} ${axis.wireName} $amount ${unit.wireName}');
+  }) => MiracleCommand._(
+    'resize ${mode.wireName} ${axis.wireName} $amount ${unit.wireName}',
+  );
 
   /// Sets the dimensions of the selected container.
   factory MiracleCommand.resizeSet({
@@ -577,21 +577,26 @@ class MiracleCommand {
     required int height,
     SizeUnit widthUnit = SizeUnit.px,
     SizeUnit heightUnit = SizeUnit.px,
-  }) =>
-      MiracleCommand._('resize set $width ${widthUnit.wireName} '
-          '$height ${heightUnit.wireName}');
+  }) => MiracleCommand._(
+    'resize set $width ${widthUnit.wireName} '
+    '$height ${heightUnit.wireName}',
+  );
 
   /// Swaps the selected container with the container marked [mark].
   ///
   /// See <https://wiki.miracle-wm.org/develop/ipc/commands/swap/>.
   factory MiracleCommand.swapWithMark(String mark, {Criteria? criteria}) =>
-      MiracleCommand._('swap container with mark ${quoteArgument(mark)}',
-          criteria: criteria);
+      MiracleCommand._(
+        'swap container with mark ${quoteArgument(mark)}',
+        criteria: criteria,
+      );
 
   /// Swaps the selected container with the window whose app id is [id].
   factory MiracleCommand.swapWithId(String id, {Criteria? criteria}) =>
-      MiracleCommand._('swap container with id ${quoteArgument(id)}',
-          criteria: criteria);
+      MiracleCommand._(
+        'swap container with id ${quoteArgument(id)}',
+        criteria: criteria,
+      );
 
   /// Makes the selected floating window stick to the glass.
   ///
@@ -605,19 +610,17 @@ class MiracleCommand {
   factory MiracleCommand.workspace(
     String name, {
     bool noAutoBackAndForth = false,
-  }) =>
-      MiracleCommand._('workspace ${noAutoBackAndForth
-          ? '--no-auto-back-and-forth '
-          : ''}${quoteArgument(name)}');
+  }) => MiracleCommand._(
+    'workspace ${noAutoBackAndForth ? '--no-auto-back-and-forth ' : ''}${quoteArgument(name)}',
+  );
 
   /// Focuses the workspace numbered [name].
   factory MiracleCommand.workspaceNumber(
     String name, {
     bool noAutoBackAndForth = false,
-  }) =>
-      MiracleCommand._('workspace ${noAutoBackAndForth
-          ? '--no-auto-back-and-forth '
-          : ''}number ${quoteArgument(name)}');
+  }) => MiracleCommand._(
+    'workspace ${noAutoBackAndForth ? '--no-auto-back-and-forth ' : ''}number ${quoteArgument(name)}',
+  );
 
   /// Focuses a workspace relative to the focused one.
   factory MiracleCommand.workspaceDirection(WorkspaceDirection direction) =>
@@ -638,10 +641,11 @@ class MiracleCommand {
   factory MiracleCommand.workspacePolicy(
     WindowPlacementPolicy policy, {
     String? workspace,
-  }) =>
-      MiracleCommand._('workspace '
-          '${workspace == null ? '' : '${quoteArgument(workspace)} '}'
-          'policy ${policy.wireName}');
+  }) => MiracleCommand._(
+    'workspace '
+    '${workspace == null ? '' : '${quoteArgument(workspace)} '}'
+    'policy ${policy.wireName}',
+  );
 
   /// Renames a workspace.
   ///
@@ -650,9 +654,11 @@ class MiracleCommand {
   ///
   /// See <https://wiki.miracle-wm.org/develop/ipc/commands/rename/>.
   factory MiracleCommand.renameWorkspace({String? from, required String to}) =>
-      MiracleCommand._('rename workspace '
-          '${from == null ? '' : '${quoteArgument(from)} '}'
-          'to ${quoteArgument(to)}');
+      MiracleCommand._(
+        'rename workspace '
+        '${from == null ? '' : '${quoteArgument(from)} '}'
+        'to ${quoteArgument(to)}',
+      );
 
   /// Changes the gaps globally or on the current workspace.
   ///
@@ -662,9 +668,10 @@ class MiracleCommand {
     required GapScope scope,
     required GapOperation operation,
     required int pixels,
-  }) =>
-      MiracleCommand._('gaps ${kind.wireName} ${scope.wireName} '
-          '${operation.wireName} $pixels');
+  }) => MiracleCommand._(
+    'gaps ${kind.wireName} ${scope.wireName} '
+    '${operation.wireName} $pixels',
+  );
 
   /// Does nothing.
   ///

@@ -242,7 +242,11 @@ enum AnimationType {
   slide('slide', 1),
   grow('grow', 2),
   shrink('shrink', 3),
-  fade('fade', 4);
+  fade('fade', 4),
+
+  /// Moves a window like [slide], but geared towards a window changing
+  /// size, blending from the old size to the new one.
+  windowResize('window_resize', 5);
 
   const AnimationType(this.wireName, this.value);
 

@@ -37,9 +37,9 @@ class DebugState {
       // miracle reports -1 when the cursor is not over a window.
       windowUnderCursor:
           underCursor == null || underCursor < 0 ? null : underCursor,
-      windows: asObjectList(json['windows'])
-          .map(DebugWindow.fromJson)
-          .toList(growable: false),
+      windows: asObjectList(
+        json['windows'],
+      ).map(DebugWindow.fromJson).toList(growable: false),
     );
   }
 
@@ -58,7 +58,8 @@ class DebugState {
       windows.where((window) => window.output == output);
 
   @override
-  String toString() => 'DebugState(cursor: $cursor, '
+  String toString() =>
+      'DebugState(cursor: $cursor, '
       'windowUnderCursor: $windowUnderCursor, windows: ${windows.length})';
 }
 
@@ -140,30 +141,31 @@ class DebugWindow {
   });
 
   factory DebugWindow.fromJson(Map<String, dynamic> json) => DebugWindow(
-        debugId: asInt(json['debug_id']),
-        rect: Rect.parse(json['rect']),
-        windowRect: Rect.parse(json['window_rect']),
-        inputBounds: Rect.parseOrNull(json['input_bounds']),
-        inputRegion: asObjectList(json['input_region'])
-            .map(Rect.fromJson)
-            .toList(growable: false),
-        contentSize: Size.parseOrNull(json['content_size']),
-        focused: asBool(json['focused']),
-        visible: asBool(json['visible']),
-        appId: asStringOrNull(json['app_id']),
-        name: asStringOrNull(json['name']),
-        output: asString(json['output']),
-        outputFocused: asBool(json['output_focused']),
-        workspaceId: asInt(json['workspace_id']),
-        workspaceName: asStringOrNull(json['workspace_name']),
-        raw: json,
-      );
+    debugId: asInt(json['debug_id']),
+    rect: Rect.parse(json['rect']),
+    windowRect: Rect.parse(json['window_rect']),
+    inputBounds: Rect.parseOrNull(json['input_bounds']),
+    inputRegion: asObjectList(
+      json['input_region'],
+    ).map(Rect.fromJson).toList(growable: false),
+    contentSize: Size.parseOrNull(json['content_size']),
+    focused: asBool(json['focused']),
+    visible: asBool(json['visible']),
+    appId: asStringOrNull(json['app_id']),
+    name: asStringOrNull(json['name']),
+    output: asString(json['output']),
+    outputFocused: asBool(json['output_focused']),
+    workspaceId: asInt(json['workspace_id']),
+    workspaceName: asStringOrNull(json['workspace_name']),
+    raw: json,
+  );
 
   /// Whether the whole surface accepts pointer input.
   bool get acceptsInputEverywhere => inputRegion.isEmpty;
 
   @override
-  String toString() => 'DebugWindow(debugId: $debugId, appId: $appId, '
+  String toString() =>
+      'DebugWindow(debugId: $debugId, appId: $appId, '
       'output: "$output", workspace: $workspaceId, rect: $rect, '
       'focused: $focused, visible: $visible)';
 }
